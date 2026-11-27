@@ -1,9 +1,9 @@
 ---
 name: coverage-matrix
-description: Coverage matrix — map a feature's scenarios to the tests that prove them. Use when asked what a feature's tests cover or miss, or to plan the tests a feature needs.
+description: Coverage matrix — map a feature's scenarios to the tests that prove them. Use when asked what a feature's tests cover or miss, to plan the tests a feature needs, or what a diff (branch or PR) leaves untested.
 ---
 
-Produce a **coverage matrix** for one feature: its scenario space as rows, each row marked with the tests that *prove* it. When the feature has no tests yet, the same matrix is its test plan. Asked for several features, run the steps once per feature.
+Produce a **coverage matrix** for one feature: its scenario space as rows, each row marked with the tests that *prove* it. When the feature has no tests yet, the same matrix is its test plan. Asked for several features, run the steps once per feature. Asked about a diff (a branch or PR), follow [DIFF.md](DIFF.md), which reuses these steps.
 
 ## 1. Scope the feature
 

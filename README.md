@@ -6,7 +6,7 @@ Agent skills for [Claude Code](https://claude.com/claude-code).
 
 | Skill | What it does |
 |---|---|
-| [`coverage-matrix`](skills/coverage-matrix/SKILL.md) | Builds a feature matrix of every scenario a feature can hit, maps existing tests onto it, and ranks the gaps by risk. Also works as a test plan for features with no tests yet. |
+| [`coverage-matrix`](skills/coverage-matrix/SKILL.md) | Builds a feature matrix of every scenario a feature can hit, maps existing tests onto it, and ranks the gaps by risk. Also works as a test plan for features with no tests yet, and can report what a branch or PR leaves untested. |
 
 ## Install
 
@@ -26,7 +26,7 @@ cp -R skills/skills/coverage-matrix ~/.claude/skills/
 
 ## Usage
 
-Ask in plain language: "what do our tests cover for the auth middleware?" or "plan the tests for checkout". Claude picks the skill up on its own.
+Ask in plain language: "what do our tests cover for the auth middleware?" "plan the tests for checkout", or "what does this PR leave untested?". Claude picks the skill up on its own.
 
 To call it by name, use `/leonardomso-skills:coverage-matrix checkout flow` when installed as a plugin, or `/coverage-matrix checkout flow` when copied into `~/.claude/skills/`.
 
