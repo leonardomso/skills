@@ -26,11 +26,15 @@ cp -R skills/skills/coverage-matrix ~/.claude/skills/
 
 ## Usage
 
-```
-/coverage-matrix checkout flow
-```
+Ask in plain language: "what do our tests cover for the auth middleware?" or "plan the tests for checkout". Claude picks the skill up on its own.
 
-Or just ask: "what do our tests cover for the auth middleware?" The skill writes the matrix to `docs/coverage/<feature>.md`.
+To call it by name, use `/leonardomso-skills:coverage-matrix checkout flow` when installed as a plugin, or `/coverage-matrix checkout flow` when copied into `~/.claude/skills/`.
+
+The matrix is written to `docs/coverage/<feature>.md` in your repo. See [`docs/coverage/coverage-matrix.md`](docs/coverage/coverage-matrix.md) for a real one: the skill run on itself.
+
+## Contributing
+
+See [AGENTS.md](AGENTS.md).
 
 ## License
 

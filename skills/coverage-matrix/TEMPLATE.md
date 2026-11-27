@@ -28,6 +28,7 @@ Coverage = Covered ÷ (total − N/A). Partial does not count.
 | AUTH-02 | Guest with expired token | guest | expired | … | 401, `TOKEN_EXPIRED` | ⚠️ asserts status only | `auth.test.ts:40 (integration)` |
 | AUTH-03 | Member with revoked token | member | revoked | … | 401, session purged | ❌ skipped | `auth.test.ts:61 (integration)` |
 | AUTH-04 | Guest with admin-only flag | guest | valid | … | — | ➖ guests can't reach route (`router.ts:8`) | — |
+| AUTH-06 | Member with MFA required | member | valid | … | 403 until MFA passes | ❌ unimplemented (spec #510) | — |
 
 ## Gaps (by risk)
 
