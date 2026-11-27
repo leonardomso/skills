@@ -1,0 +1,8 @@
+{
+  "name": "leonardomso-skills",
+  "description": "Agent skills for Claude Code by leonardomso.",
+  "version": "0.1.0",
+  "author": { "name": "leonardomso", "url": "https://github.com/leonardomso" },
+  "repository": "https://github.com/leonardomso/skills",
+  "license": "MIT"
+}

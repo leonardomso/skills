@@ -1,0 +1,15 @@
+{
+  "name": "leonardomso-skills",
+  "description": "Agent skills for Claude Code by leonardomso.",
+  "owner": {
+    "name": "leonardomso",
+    "url": "https://github.com/leonardomso"
+  },
+  "plugins": [
+    {
+      "name": "leonardomso-skills",
+      "source": "./",
+      "description": "Agent skills for Claude Code by leonardomso."
+    }
+  ]
+}
