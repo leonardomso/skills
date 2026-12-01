@@ -7,6 +7,8 @@ Agent skills for [Claude Code](https://claude.com/claude-code).
 | Skill | What it does |
 |---|---|
 | [`coverage-matrix`](skills/coverage-matrix/SKILL.md) | Builds a feature matrix of every scenario a feature can hit, maps existing tests onto it, and ranks the gaps by risk. Also works as a test plan for features with no tests yet, and can report what a branch or PR leaves untested. |
+| [`round-review`](skills/round-review/SKILL.md) | Reviews a branch in rounds: proves every intended fix landed, attacks the code to break it, hunts regressions against the base, and runs a thermo-nuclear quality audit. Fixes what each round confirms (test-first) and repeats until a round comes back clean. Run it by hand: each round starts four review agents. |
+| [`thermo-nuclear-code-quality-review`](skills/thermo-nuclear-code-quality-review/SKILL.md) | An extremely strict maintainability review: abstraction quality, files growing past 1k lines, spaghetti conditionals, and "code judo" simplifications. Used as round-review's quality lens. |
 
 ## Install
 
@@ -24,17 +26,21 @@ git clone https://github.com/leonardomso/skills
 cp -R skills/skills/coverage-matrix ~/.claude/skills/
 ```
 
+`round-review` reads `thermo-nuclear-code-quality-review` from its sibling folder, so copy both together.
+
 ## Usage
 
-Ask in plain language: "what do our tests cover for the auth middleware?" "plan the tests for checkout", or "what does this PR leave untested?". Claude picks the skill up on its own.
+For `coverage-matrix`, ask in plain language: "what do our tests cover for the auth middleware?" "plan the tests for checkout", or "what does this PR leave untested?". Claude picks it up on its own.
 
-To call it by name, use `/leonardomso-skills:coverage-matrix checkout flow` when installed as a plugin, or `/coverage-matrix checkout flow` when copied into `~/.claude/skills/`.
+`round-review` and `thermo-nuclear-code-quality-review` run only when you call them by name, e.g. `/leonardomso-skills:round-review` (plugin) or `/round-review` (copied).
+
+To call coverage-matrix by name, use `/leonardomso-skills:coverage-matrix checkout flow` when installed as a plugin, or `/coverage-matrix checkout flow` when copied into `~/.claude/skills/`.
 
 The matrix is written to `docs/coverage/<feature>.md` in your repo. See [`docs/coverage/coverage-matrix.md`](docs/coverage/coverage-matrix.md) for a real one: the skill run on itself.
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md).
+See [AGENTS.md](AGENTS.md). Skills with an eval keep it in `evals/<skill>/`: a fixture script, the planted problems, and the pass criteria.
 
 ## License
 
