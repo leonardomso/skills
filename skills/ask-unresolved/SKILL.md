@@ -1,43 +1,47 @@
 ---
 name: ask-unresolved
-description: Put every unresolved question blocking the current task to the user as multiple-choice questions, each with a recommended option, then carry on with the answers. Use when the user asks for your open or unresolved questions, or says "ask me" before you continue or finish an implementation.
+description: Unresolved questions: put every decision still blocking the task to the user as multiple-choice questions, each with a recommended option, then finish the task on the answers. Use when the user asks for your unresolved or open questions.
 ---
 
 # Ask unresolved
 
-Collect every **open question** that stands between you and a finished task, put them to the user through the `AskUserQuestion` tool, then finish the work with the answers.
+Find every **unresolved** decision between you and a finished task, put them to the user with the `AskUserQuestion` tool, then finish the task on the answers.
 
-An open question is a **decision** only the user can make: scope, behaviour, naming, a trade-off, an approach. Facts are yours to find. When a question hinges on something in the code, the docs, or a command's output, look it up first; it either answers itself or turns into a sharper decision.
+A decision is unresolved when only the user can make it (scope, behaviour, naming, a trade-off, an approach) and nothing has settled it yet. Already settled:
+
+- anything the user decided earlier in the conversation,
+- anything the project's instructions decide (`AGENTS.md`, `CLAUDE.md`, contributing docs),
+- anything a fact decides. Facts are yours to find: read the code, the docs, or a command's output, and the question either answers itself or becomes a sharper decision.
 
 ## 1. Collect
 
-Walk the task from where it stands to done: every remaining step, every file still to change, every acceptance criterion. At each one, list what you would otherwise guess at. Include the assumptions you already made silently; each is an open question until the user confirms it.
+Walk the task from where it stands to done, through the finish line: every remaining step, every file still to change, every acceptance criterion, then tests, commit, PR, and release steps such as a version bump. At each point, note what you would otherwise guess, including assumptions you already made without asking.
 
-For each question, prepare:
+Sort each one:
 
-- **2–4 options**, distinct and mutually exclusive. The tool adds "Other" itself.
-- **Your recommendation**, placed first, with " (Recommended)" at the end of its label.
-- **A description per option**: what choosing it means and what it costs.
-- **A preview** when the options are code, layouts, or configs worth comparing side by side.
+- **Default**: every option leads to the same work, or the code or project docs already point to one answer (an existing pattern, a documented convention). Take it and list it in the recap, where the user can overrule it.
+- **Question**: everything else. Taste, trade-offs, and scope belong to the user, however obvious your pick feels.
 
-Drop any question whose answer you would follow no matter what the user says; it is a default, so state it in your final reply instead.
+Bundle small related questions (a few names, a few config values) into one question whose options each settle the whole set.
 
-Done when every remaining step to done is either clear or covered by a question.
+For each question, write 2–4 options, each a real **contender** the user could reasonably pick. Put your **recommendation** first, and give it a reason backed by **evidence**: the `file:line`, the existing pattern, or the doc line it rests on. Add a preview when the options are code, layouts, or configs worth comparing side by side.
+
+Done when every remaining step to done is settled, a default, or covered by a question.
 
 ## 2. Ask
 
-Send the questions with `AskUserQuestion`, at most 4 per call. Write each one to stand alone: the user may see only the dialog, so name the file, feature, or finding it is about and why it matters. Keep each `header` to 12 characters or fewer. Use `multiSelect` only when the options truly combine.
+Ask in **rounds**. A round holds every question whose answer doesn't hang on another open question: the **frontier**. Ask the whole frontier, most consequential first, across as many `AskUserQuestion` calls as it takes. A question that depends on an answer waits for the next round, rewritten in light of that answer.
 
-Order questions into **rounds** by dependency. A round holds the questions whose answers don't depend on another open question. Ask a question that hangs on an earlier answer in a later round, rewritten in light of that answer. More than 4 independent questions take several calls, most consequential first.
+If `AskUserQuestion` is unavailable, ask in chat: a numbered list, each question with lettered options and your recommendation marked.
 
-If `AskUserQuestion` is unavailable, ask in chat instead: a numbered list, each question with its lettered options and your recommendation marked.
+Done when the frontier is empty: every question answered, and no answer has opened a new one.
 
-Done when every question has an answer, and no answer has raised a new one.
+## 3. Finish
 
-## 3. Continue
+Recap in one list, a line each: the user's decisions, then the defaults you took. If the task has a plan or spec file, record the same list there, so the decisions outlive the conversation. Then finish the task on them.
 
-Recap the decisions in a short list, one line each. Then return to the task and finish it with those decisions. When a choice leaves something to undo (a file to delete, a dependency to drop), handle it as part of the work.
+Decisions keep surfacing while you work. Put each new unresolved one to the user the same way, through `AskUserQuestion` with a recommendation, and carry on once it's answered.
 
-If step 1 found nothing open, say so in one line and continue the task.
+If step 1 found nothing unresolved, say so in one line and carry on.
 
-Done when the task is finished on the user's decisions, or a decision itself ends the work (the user chose to stop or rescope).
+Done when the task is finished on the user's decisions, or one of them ends the work (the user chose to stop or rescope).
