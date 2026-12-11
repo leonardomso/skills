@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+  One phone screen as a fluid HTML mock. Copy it per screen, keep the system UI,
+  and design inside .screen. It sizes itself to whatever viewport frame-check.mjs
+  emulates, so one file checks on every phone.
+
+  - Set the tokens in :root to the product's brand: margin, type scale, colors, accent.
+  - Everything marked data-system is simulated system UI, and data-chrome is the
+    standard tab bar: frame-check's audit skips both for type, margins, and color.
+  - Mark anything tappable that is not a button, link, or input with data-tap.
+  - Insets follow the screen height (see the media queries). For Android, run
+    frame-check with --platform android; it sets data-platform="android" on <html>.
+  - Type is in rem, so --font-scale tests large text. Dark mode follows
+    prefers-color-scheme, so --scheme dark tests it.
+  - Place the subject by fraction: class "place" (centered) or "place-start"
+    (on the margin), plus style="top: 33.333%" (top third) or "top: 50%" (middle).
+  - Cap a large subject so it fits the smallest phone and holds under large text:
+    .hero-number is min(4rem, 19vw).
+  - Show the tab bar, the keyboard, or an iOS alert by removing their hidden
+    attribute; the actions move above the tab bar or the keyboard on their own.
+    #system-alert is the side-by-side two-button dialog (notifications, camera,
+    contacts); #system-alert-stacked is the stacked three-button one (location).
+  - Two weights: 400 and 700. Body text scales with --font-scale; button labels
+    and the hero are capped, as titles are on a real phone.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Screen</title>
+<style>
+  :root {
+    /* Insets: iPhone with Dynamic Island (default) */
+    --top: 59px; --bottom: 34px; --kb: 336px;
+    /* One side margin per screen: 16 or 20 (iOS), 16 (Android), 24 (airy onboarding) */
+    --margin: 20px; --tap: 44px;
+    /* Spacing scale */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    /* Type scale: use at most four of these on one screen */
+    --t-hero: 4rem; --t-title: 2.125rem; --t-headline: 1.375rem; --t-body: 1.0625rem; --t-caption: 0.8125rem;
+    /* Color: one accent, spent on the primary action and active states */
+    --bg: #fbfaf7; --ink: #16151a; --muted: #6b6873; --line: #e6e3dc; --accent: #2a64f5; --on-accent: #ffffff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111014; --ink: #f4f2ee; --muted: #a29fa8; --line: #2a2830; --accent: #6f97ff; --on-accent: #0b0b10; }
+  }
+  @media (max-height: 700px) { :root { --top: 20px; --bottom: 0px; --kb: 260px; } }           /* home-button iPhone */
+  @media (min-height: 701px) and (max-height: 850px) { :root { --top: 47px; } }               /* notch iPhone */
+  @media (min-height: 950px) { :root { --top: 62px; } }                                       /* largest iPhone */
+  html[data-platform="android"] { --top: 24px; --bottom: 24px; --kb: 320px; --margin: 16px; --tap: 48px; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { font: 400 var(--t-body)/1.35 -apple-system, "SF Pro Text", Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow: hidden; }
+  .screen { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+
+  /* Placement by fraction of the full screen */
+  .place { position: absolute; left: 50%; translate: -50% -50%; width: max-content; max-width: calc(100% - 2 * var(--margin)); text-align: center; }
+  .place-start { position: absolute; left: var(--margin); translate: 0 -50%; max-width: calc(100% - 2 * var(--margin)); }
+  .hero-number { font-size: min(var(--t-hero), 19vw); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+
+  /* Content area inside the safe area, on the margin */
+  .content { position: absolute; top: var(--top); bottom: var(--bottom); left: var(--margin); right: var(--margin); }
+
+  /* Actions in the thumb zone */
+  .actions { position: absolute; left: var(--margin); right: var(--margin); bottom: calc(var(--bottom) + var(--s4)); display: flex; flex-direction: column; gap: var(--s3); }
+  .btn { min-height: 52px; border: 0; border-radius: 14px; font-family: inherit; font-size: min(var(--t-body), 22px); font-weight: 700; line-height: 1.2; display: flex; align-items: center; justify-content: center; padding: 0 var(--s4); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-quiet { background: transparent; color: var(--ink); min-height: var(--tap); }
+  body:has(.tabbar:not([hidden])) .actions { bottom: calc(var(--bottom) + var(--tabbar) + var(--s4)); }
+  body:has(.keyboard:not([hidden])) .actions { bottom: calc(var(--kb) + var(--s3)); }
+
+  /* Standard tab bar: 49 pt plus the bottom inset (80 dp on Android). Labels stay in px. */
+  :root { --tabbar: 49px; }
+  html[data-platform="android"] { --tabbar: 56px; }
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--bottom)); padding-bottom: var(--bottom); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border-top: 0.5px solid var(--line); z-index: 30; }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--muted); text-decoration: none; }
+  .tabbar a i { width: 24px; height: 24px; border-radius: 6px; background: currentColor; opacity: .85; }
+  .tabbar a[aria-current] { color: var(--accent); }
+
+  /* Simulated system UI */
+  .statusbar { position: absolute; top: 0; left: 0; right: 0; height: var(--top); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font: 600 15px/1 -apple-system, system-ui, sans-serif; z-index: 50; }
+  .statusbar .island { position: absolute; left: 50%; top: 11px; width: 120px; height: 34px; border-radius: 20px; background: #000; translate: -50% 0; }
+  .statusbar .icons { display: flex; gap: 5px; }
+  .statusbar .icons i { width: 17px; height: 11px; border-radius: 3px; background: currentColor; opacity: .9; }
+  .home-indicator { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 50; }
+  @media (max-height: 700px) { .statusbar .island, .home-indicator { display: none; } .statusbar { padding: 0 12px; font-size: 12px; } }
+  @media (min-height: 701px) and (max-height: 850px) { .statusbar .island { top: 0; width: 160px; height: 32px; border-radius: 0 0 20px 20px; } }
+  html[data-platform="android"] .statusbar { padding: 0 16px; font-size: 13px; }
+  html[data-platform="android"] .statusbar .island { width: 12px; height: 12px; top: 6px; border-radius: 50%; }
+  html[data-platform="android"] .home-indicator { width: 108px; height: 4px; bottom: 10px; }
+
+  .keyboard { position: absolute; left: 0; right: 0; bottom: 0; height: var(--kb); background: #d1d3d9; padding: 8px 3px calc(var(--bottom) + 4px); display: grid; grid-template-rows: repeat(4, 1fr); gap: 10px; z-index: 40; }
+  .keyboard .row { display: flex; gap: 6px; justify-content: center; }
+  .keyboard .row i { flex: 0 1 32px; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 #898a8d; }
+  @media (prefers-color-scheme: dark) { .keyboard { background: #2b2b2e; } .keyboard .row i { background: #6b6b6e; box-shadow: none; } }
+
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); z-index: 45; }
+  .alert { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 270px; border-radius: 14px; background: rgba(242, 242, 247, .96); color: #000; text-align: center; font: 13px/1.3 -apple-system, system-ui, sans-serif; z-index: 46; overflow: hidden; }
+  .alert b { display: block; font-size: 17px; font-weight: 600; padding: 19px 16px 2px; }
+  .alert p { padding: 0 16px 19px; }
+  .alert .buttons { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.5px solid #c6c6c8; }
+  .alert .buttons span { padding: 11px; font-size: 17px; color: #007aff; }
+  .alert .buttons span + span { border-left: 0.5px solid #c6c6c8; font-weight: 600; }
+  .alert .stack { display: grid; }
+  .alert .stack span { padding: 11px; font-size: 17px; color: #007aff; border-top: 0.5px solid #c6c6c8; }
+  .alert .map { height: 96px; margin: 0 16px 16px; border-radius: 8px; background: linear-gradient(135deg, #cfe3c4, #e8e1c8); }
+  @media (prefers-color-scheme: dark) {
+    .alert { background: rgba(44, 44, 46, .96); color: #fff; }
+    .alert .buttons, .alert .buttons span + span, .alert .stack span { border-color: #48484a; }
+    .alert .buttons span, .alert .stack span { color: #0a84ff; }
+  }
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- Design here. Example: a hero number on the top third, one action in the thumb zone. -->
+  <div class="place hero-number" id="subject" style="top: 33.333%">12</div>
+  <div class="actions">
+    <button class="btn btn-primary" id="primary">Continue</button>
+  </div>
+
+  <nav class="tabbar" data-chrome hidden>
+    <a href="#" aria-current="page"><i></i>Today</a><a href="#"><i></i>Stats</a><a href="#"><i></i>Friends</a><a href="#"><i></i>Settings</a>
+  </nav>
+
+  <!-- Simulated system UI: keep it, and keep data-system on it. -->
+  <div class="statusbar" data-system><span>9:41</span><span class="island"></span><span class="icons"><i></i><i></i></span></div>
+  <div class="home-indicator" data-system></div>
+  <div class="keyboard" data-system hidden></div>
+  <div data-system hidden id="system-alert">
+    <div class="scrim"></div>
+    <div class="alert"><b>"App" Would Like to Send You Notifications</b><p>Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.</p><div class="buttons"><span>Don't Allow</span><span>Allow</span></div></div>
+  </div>
+  <div data-system hidden id="system-alert-stacked">
+    <div class="scrim"></div>
+    <div class="alert"><b>Allow "App" to use your location?</b><p>Your explanation line, in the app's voice.</p><div class="map"></div><div class="stack"><span>Allow Once</span><span>Allow While Using App</span><span>Don't Allow</span></div></div>
+  </div>
+</div>
+<script>
+  // Draw the keyboard's keys when it is shown.
+  const kb = document.querySelector('.keyboard');
+  kb.innerHTML = [10, 9, 9, 5].map((n) => '<div class="row">' + '<i></i>'.repeat(n) + '</div>').join('');
+</script>
+</body>
+</html>
